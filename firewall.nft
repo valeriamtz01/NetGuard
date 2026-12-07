@@ -1,0 +1,42 @@
+# NetGuard - Stateful Inter-VLAN Firewall
+# VLAN 10: IoT network
+# VLAN 20: Secure network
+# VLAN 30: Guest network
+
+# creating a firewall table supporting IPv4 and IPv6 filtering
+table inet netguard { 
+
+    # evaluates packets being routed between interfaces
+    chain forward {
+        type filter hook forward priority 0; # hook forward - attaches the chain to the packet forwarding process
+        policy drop; # blocks traffic unless a rule permits it
+
+        # Drop invalid connection states
+        # identifies invalid connection-tracking states
+        ct state invalid counter drop comment "Invalid packets"
+
+        # Allow responses to permitted connections / related communication
+        ct state established,related counter accept comment "Return traffic"
+        # Allow Secure PC to initiate communication with IoT
+        # incoming interface name | outgoing interface name | records packet and byte counts
+        iifname "rt-eth.20" oifname "rt-eth.10" counter accept comment "Secure to IoT"
+
+        # Allow Secure PC to initiate communication with Guest
+        iifname "rt-eth.20" oifname "rt-eth.30" counter accept comment "Secure to Guest"
+
+        # Block IoT from initiating communication with Secure PC
+        iifname "rt-eth.10" oifname "rt-eth.20" counter drop comment "IoT to Secure blocked"
+
+        # Block IoT from initiating communication with Guest
+        iifname "rt-eth.10" oifname "rt-eth.30" counter drop comment "IoT to Guest blocked"
+
+        # Block Guest from initiating communication with Secure PC
+        iifname "rt-eth.30" oifname "rt-eth.20" counter drop comment "Guest to Secure blocked"
+
+        # Block Guest from initiating communication with IoT
+        iifname "rt-eth.30" oifname "rt-eth.10" counter drop comment "Guest to IoT blocked"
+
+        # Count and block all other forwarded traffic
+        counter drop comment "Default deny"
+    }
+}

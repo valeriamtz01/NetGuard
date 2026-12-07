@@ -1,0 +1,536 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>NetGuard | Network Security Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Dashboard header -->
+    <header class="dashboard-header">
+
+        <div class="brand">
+            <div class="brand-icon">NG</div>
+
+            <div>
+                <h1>NetGuard</h1>
+                <p>Network Security & Traffic Monitoring</p>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span id="connection-status"
+                  class="status-badge">
+                Connecting...
+            </span>
+
+            <span id="last-updated">
+                Waiting for network data
+            </span>
+
+            <button id="refresh-button" type="button">
+                Refresh Data
+            </button>
+        </div>
+
+    </header>
+
+    <main class="dashboard-container">
+
+        <!-- Error notifications -->
+        <div id="error-message"
+             class="error-message"
+             role="alert"
+             hidden>
+        </div>
+
+        <!-- Overview -->
+        <section class="overview-section">
+
+            <h2>Network Overview</h2>
+
+            <div class="stats-grid">
+
+                <article class="stat-card">
+                    <h3>Packet Observations</h3>
+                    <p id="total-packets" class="stat-value">--</p>
+                    <span>Scapy captured records</span>
+                </article>
+
+                <article class="stat-card">
+                    <h3>Observed Traffic</h3>
+                    <p id="total-bytes" class="stat-value">--</p>
+                    <span>Total observed bytes</span>
+                </article>
+
+                <article class="stat-card accepted-card">
+                    <h3>Accepted Packets</h3>
+                    <p id="accepted-packets"
+                       class="stat-value">--</p>
+                    <span>Firewall accept decisions</span>
+                </article>
+
+                <article class="stat-card blocked-card">
+                    <h3>Blocked Packets</h3>
+                    <p id="blocked-packets"
+                       class="stat-value">--</p>
+                    <span>Firewall drop decisions</span>
+                </article>
+
+                <article class="stat-card">
+                    <h3>Configured VLANs</h3>
+                    <p id="total-vlans" class="stat-value">--</p>
+                    <span>Configured network segments</span>
+                </article>
+
+                <article class="stat-card">
+                    <h3>Firewall Decisions</h3>
+                    <p id="firewall-total"
+                       class="stat-value">--</p>
+                    <span>Accepted and blocked packets</span>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- Network topology -->
+        <section class="panel topology-panel">
+
+            <div class="panel-heading">
+                <h2>Network Topology</h2>
+                <p>Logical architecture of the NetGuard network</p>
+            </div>
+
+            <div class="topology">
+
+                <div class="topology-node router-node">
+                    <h3>NetGuard Router</h3>
+                    <p>Inter-VLAN Routing</p>
+                    <span>nftables Stateful Firewall</span>
+                </div>
+
+                <div class="topology-connector">
+                    802.1Q Trunk
+                </div>
+
+                <div class="topology-node switch-node">
+                    <h3>Virtual Switch</h3>
+                    <p>br-netguard</p>
+                    <span>Linux VLAN-aware Bridge</span>
+                </div>
+
+                <div class="topology-connector">
+                    VLAN Access Ports
+                </div>
+
+                <div class="network-grid">
+
+                    <article class="network-node iot-node">
+                        <span class="vlan-label">VLAN 10</span>
+                        <h3>IoT Network</h3>
+                        <p>Restricted Network</p>
+                        <p>192.168.10.0/24</p>
+                        <p>Device: 192.168.10.10</p>
+                        <p>Gateway: 192.168.10.1</p>
+                        <p>HTTP: TCP 8080</p>
+                        <p>Telemetry: UDP 5005</p>
+                    </article>
+
+                    <article class="network-node secure-node">
+                        <span class="vlan-label">VLAN 20</span>
+                        <h3>Secure Network</h3>
+                        <p>Trusted Network</p>
+                        <p>192.168.20.0/24</p>
+                        <p>Device: 192.168.20.10</p>
+                        <p>Gateway: 192.168.20.1</p>
+                        <p>HTTP: TCP 8080</p>
+                    </article>
+
+                    <article class="network-node guest-node">
+                        <span class="vlan-label">VLAN 30</span>
+                        <h3>Guest Network</h3>
+                        <p>Restricted Network</p>
+                        <p>192.168.30.0/24</p>
+                        <p>Device: 192.168.30.10</p>
+                        <p>Gateway: 192.168.30.1</p>
+                        <p>HTTP: TCP 8080</p>
+                    </article>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Network segment information -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>Network Configuration</h2>
+                <p>Configured VLANs, subnets and interfaces</p>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Network</th>
+                            <th>VLAN</th>
+                            <th>Subnet</th>
+                            <th>Gateway</th>
+                            <th>Device IP</th>
+                            <th>Interface</th>
+                            <th>Trust Level</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="network-table">
+                        <tr>
+                            <td colspan="7">Waiting for data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Traffic statistics -->
+        <div class="dashboard-grid">
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Protocol Distribution</h2>
+                    <p>Observed network protocol categories</p>
+                </div>
+
+                <div id="protocol-chart" class="bar-chart">
+                    Waiting for data...
+                </div>
+
+            </section>
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>VLAN Traffic Distribution</h2>
+                    <p>Packet observations by network segment</p>
+                </div>
+
+                <div id="vlan-chart" class="bar-chart">
+                    Waiting for data...
+                </div>
+
+            </section>
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Firewall Decisions</h2>
+                    <p>Actual nftables forwarding counters</p>
+                </div>
+
+                <div id="firewall-chart"
+                     class="firewall-chart">
+                    Waiting for data...
+                </div>
+
+                <div class="firewall-legend">
+
+                    <div>
+                        <span class="legend-dot accepted-dot"></span>
+                        Accepted:
+                        <strong id="accepted-percent">--</strong>
+                    </div>
+
+                    <div>
+                        <span class="legend-dot blocked-dot"></span>
+                        Blocked:
+                        <strong id="blocked-percent">--</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>TCP Flag Distribution</h2>
+                    <p>Observed TCP connection control flags</p>
+                </div>
+
+                <div id="tcp-flags-chart" class="bar-chart">
+                    Waiting for data...
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Firewall security policy -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>Firewall Security Policy</h2>
+                <p>Policy for initiating new inter-VLAN connections</p>
+            </div>
+
+            <div class="table-container">
+
+                <table class="policy-table">
+
+                    <thead>
+                        <tr>
+                            <th>Source</th>
+                            <th>IoT VLAN 10</th>
+                            <th>Secure VLAN 20</th>
+                            <th>Guest VLAN 30</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <th>IoT VLAN 10</th>
+                            <td class="policy-neutral">Local</td>
+                            <td class="policy-block">BLOCK</td>
+                            <td class="policy-block">BLOCK</td>
+                        </tr>
+
+                        <tr>
+                            <th>Secure VLAN 20</th>
+                            <td class="policy-allow">ALLOW</td>
+                            <td class="policy-neutral">Local</td>
+                            <td class="policy-allow">ALLOW</td>
+                        </tr>
+
+                        <tr>
+                            <th>Guest VLAN 30</th>
+                            <td class="policy-block">BLOCK</td>
+                            <td class="policy-block">BLOCK</td>
+                            <td class="policy-neutral">Local</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="panel-note">
+                Established and related return traffic is permitted.
+                Other unmatched forwarded traffic is denied by default.
+            </p>
+
+        </section>
+
+        <!-- Actual firewall counters -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>Firewall Rule Statistics</h2>
+                <p>Live packet and byte counters for individual rules</p>
+            </div>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Firewall Rule</th>
+                            <th>Action</th>
+                            <th>Packets</th>
+                            <th>Bytes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="firewall-table">
+                        <tr>
+                            <td colspan="4">Waiting for data...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Source and destination statistics -->
+        <div class="dashboard-grid">
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Top Source IP Addresses</h2>
+                    <p>Most frequently observed senders</p>
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Source IP</th>
+                                <th>Observations</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="source-ip-table">
+                            <tr>
+                                <td colspan="2">Waiting for data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+            <section class="panel">
+
+                <div class="panel-heading">
+                    <h2>Top Destination IP Addresses</h2>
+                    <p>Most frequently observed receivers</p>
+                </div>
+
+                <div class="table-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Destination IP</th>
+                                <th>Observations</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="destination-ip-table">
+                            <tr>
+                                <td colspan="2">Waiting for data...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Recent network activity -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>Recent Packet Activity</h2>
+                <p>Latest 25 packet observations captured by Scapy</p>
+            </div>
+
+            <div class="table-container">
+
+                <table class="packet-table">
+
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>VLAN</th>
+                            <th>Interface</th>
+                            <th>Protocol</th>
+                            <th>Source MAC</th>
+                            <th>Destination MAC</th>
+                            <th>Source IP</th>
+                            <th>Destination IP</th>
+                            <th>Source Port</th>
+                            <th>Destination Port</th>
+                            <th>TCP Flags</th>
+                            <th>ICMP Type</th>
+                            <th>TTL / Hop Limit</th>
+                            <th>Size (Bytes)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="packet-table">
+                        <tr>
+                            <td colspan="14">Waiting for data...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Monitoring information -->
+        <section class="panel">
+
+            <div class="panel-heading">
+                <h2>Monitoring Information</h2>
+            </div>
+
+            <p>
+                NetGuard uses Linux network namespaces,
+                virtual Ethernet interfaces, an IEEE 802.1Q
+                VLAN-aware bridge, nftables, Python, Scapy,
+                and Flask to demonstrate network segmentation,
+                inter-VLAN routing, traffic analysis,
+                and stateful firewall enforcement.
+            </p>
+
+            <p class="panel-note">
+                Scapy packet observations and firewall decisions
+                are separate measurements. A forwarded packet
+                may be observed on multiple interfaces.
+                Firewall counters may also include traffic
+                generated before packet monitoring began.
+            </p>
+
+            <p>
+                Invalid packet log records:
+                <strong id="invalid-records">--</strong>
+            </p>
+
+            <p>
+                Automatic refresh interval: 5 seconds
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="dashboard-footer">
+
+        <p>NetGuard | Computer Networks Final Project</p>
+
+        <p>
+            CSCI 4345 |
+            University of Texas Rio Grande Valley
+        </p>
+
+        <p>
+            Network Segmentation, Security & Traffic Analysis
+        </p>
+
+    </footer>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}">
+    </script>
+
+</body>
+
+</html>

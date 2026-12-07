@@ -1,0 +1,973 @@
+
+/* ==========================================
+   NETGUARD - NETWORK SECURITY DASHBOARD
+   ========================================== */
+
+/* Global design variables */
+
+:root {
+    --background: #0b1120;
+    --panel: #151e2e;
+    --panel-secondary: #1e293b;
+    --border: #2d3b50;
+
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+
+    --accent: #38bdf8;
+    --accepted: #4ade80;
+    --blocked: #f87171;
+
+    --iot: #fb923c;
+    --secure: #4ade80;
+    --guest: #60a5fa;
+    --purple: #c084fc;
+
+    --radius: 12px;
+}
+
+
+/* ==========================================
+   GLOBAL STYLES
+   ========================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color-scheme: dark;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+h2 {
+    font-size: 19px;
+    font-weight: 600;
+}
+
+h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+button {
+    font: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* ==========================================
+   DASHBOARD HEADER
+   ========================================== */
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    padding: 22px 32px;
+
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 52px;
+
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--accent);
+
+    font-size: 21px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+.brand h1 {
+    font-size: 28px;
+    letter-spacing: 0.5px;
+}
+
+.brand p {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.header-status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 5px 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 20px;
+
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-badge.online {
+    color: var(--accepted);
+    border-color: rgba(74, 222, 128, 0.4);
+    background: rgba(74, 222, 128, 0.08);
+}
+
+.status-badge.offline {
+    color: var(--blocked);
+    border-color: rgba(248, 113, 113, 0.4);
+    background: rgba(248, 113, 113, 0.08);
+}
+
+.status-badge.warning {
+    color: var(--iot);
+    border-color: var(--iot);
+}
+
+#last-updated {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+#refresh-button {
+    padding: 9px 16px;
+
+    border: 1px solid var(--accent);
+    border-radius: 7px;
+
+    background: rgba(56, 189, 248, 0.08);
+    color: var(--accent);
+
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#refresh-button:hover {
+    background: rgba(56, 189, 248, 0.18);
+}
+
+#refresh-button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+#refresh-button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+}
+
+
+/* ==========================================
+   MAIN DASHBOARD LAYOUT
+   ========================================== */
+
+.dashboard-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 28px;
+}
+
+.overview-section {
+    margin-bottom: 24px;
+}
+
+.overview-section h2 {
+    margin-bottom: 16px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.dashboard-grid > .panel {
+    margin-bottom: 0;
+}
+
+
+/* ==========================================
+   OVERVIEW STATISTIC CARDS
+   ========================================== */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    min-width: 0;
+    padding: 22px;
+
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: var(--radius);
+}
+
+.stat-card h3 {
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.stat-value {
+    margin: 10px 0 5px;
+
+    color: var(--accent);
+    font-size: 34px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.stat-card span {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.accepted-card {
+    border-top-color: var(--accepted);
+}
+
+.accepted-card .stat-value {
+    color: var(--accepted);
+}
+
+.blocked-card {
+    border-top-color: var(--blocked);
+}
+
+.blocked-card .stat-value {
+    color: var(--blocked);
+}
+
+#total-vlans {
+    color: var(--purple);
+}
+
+
+/* ==========================================
+   GENERAL PANELS
+   ========================================== */
+
+.panel {
+    min-width: 0;
+    margin-bottom: 20px;
+    padding: 22px;
+
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.panel-heading {
+    margin-bottom: 20px;
+}
+
+.panel-heading h2 {
+    margin-bottom: 4px;
+}
+
+.panel-heading p {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.panel-note {
+    margin-top: 16px;
+    padding: 12px 14px;
+
+    background: rgba(56, 189, 248, 0.05);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   NETWORK TOPOLOGY
+   ========================================== */
+
+.topology {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 24px 16px;
+
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.topology-node {
+    width: 100%;
+    max-width: 320px;
+
+    padding: 16px 20px;
+
+    background: var(--panel-secondary);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    text-align: center;
+}
+
+.topology-node h3 {
+    margin-bottom: 4px;
+    font-size: 17px;
+}
+
+.topology-node p {
+    font-size: 13px;
+}
+
+.topology-node span {
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+.router-node {
+    border-color: var(--accent);
+}
+
+.router-node h3 {
+    color: var(--accent);
+}
+
+.switch-node {
+    border-color: var(--purple);
+}
+
+.switch-node h3 {
+    color: var(--purple);
+}
+
+.topology-connector {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 58px;
+
+    color: var(--text-secondary);
+    font-size: 11px;
+    text-align: center;
+}
+
+.topology-connector::before,
+.topology-connector::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+
+    width: 2px;
+    height: 17px;
+
+    background: var(--border);
+}
+
+.topology-connector::before {
+    top: 0;
+}
+
+.topology-connector::after {
+    bottom: 0;
+}
+
+.network-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+
+    width: 100%;
+    max-width: 1000px;
+}
+
+.network-node {
+    padding: 18px;
+
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top-width: 3px;
+    border-radius: 10px;
+
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.network-node h3 {
+    margin: 8px 0;
+    font-size: 17px;
+}
+
+.network-node p {
+    margin: 4px 0;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.vlan-label {
+    display: inline-block;
+    padding: 4px 10px;
+
+    background: var(--panel-secondary);
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.iot-node {
+    border-color: var(--iot);
+}
+
+.iot-node h3,
+.iot-node .vlan-label {
+    color: var(--iot);
+}
+
+.secure-node {
+    border-color: var(--secure);
+}
+
+.secure-node h3,
+.secure-node .vlan-label {
+    color: var(--secure);
+}
+
+.guest-node {
+    border-color: var(--guest);
+}
+
+.guest-node h3,
+.guest-node .vlan-label {
+    color: var(--guest);
+}
+
+
+/* ==========================================
+   TABLES
+   ========================================== */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+th,
+td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+thead th {
+    background: var(--panel-secondary);
+    color: var(--text-secondary);
+
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+tbody tr:hover {
+    background: rgba(148, 163, 184, 0.04);
+}
+
+tbody tr:last-child td,
+tbody tr:last-child th {
+    border-bottom: none;
+}
+
+td {
+    font-variant-numeric: tabular-nums;
+}
+
+.packet-table {
+    font-family: Consolas, Monaco, monospace;
+    font-size: 11px;
+}
+
+.packet-table th,
+.packet-table td {
+    padding: 10px 12px;
+}
+
+
+/* ==========================================
+   FIREWALL POLICY AND ACTION LABELS
+   ========================================== */
+
+.policy-table th,
+.policy-table td {
+    text-align: center;
+}
+
+.policy-table tbody th {
+    text-align: left;
+}
+
+.policy-allow {
+    color: var(--accepted);
+    background: rgba(74, 222, 128, 0.06);
+    font-weight: bold;
+}
+
+.policy-block {
+    color: var(--blocked);
+    background: rgba(248, 113, 113, 0.06);
+    font-weight: bold;
+}
+
+.policy-neutral {
+    color: var(--text-secondary);
+}
+
+.action-badge {
+    display: inline-block;
+
+    min-width: 65px;
+    padding: 3px 9px;
+
+    border: 1px solid var(--border);
+    border-radius: 5px;
+
+    font-size: 11px;
+    font-weight: bold;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.action-accept {
+    color: var(--accepted);
+    border-color: rgba(74, 222, 128, 0.3);
+    background: rgba(74, 222, 128, 0.08);
+}
+
+.action-drop {
+    color: var(--blocked);
+    border-color: rgba(248, 113, 113, 0.3);
+    background: rgba(248, 113, 113, 0.08);
+}
+
+.action-unknown {
+    color: var(--text-secondary);
+}
+
+
+/* ==========================================
+   BAR CHARTS
+   ========================================== */
+
+.bar-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    min-height: 140px;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 85px minmax(0, 1fr) 75px;
+    align-items: center;
+    gap: 12px;
+}
+
+.chart-label {
+    color: var(--text-primary);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.chart-track {
+    height: 12px;
+
+    background: var(--panel-secondary);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.chart-fill {
+    height: 100%;
+    max-width: 100%;
+
+    background: var(--accent);
+    border-radius: 4px;
+
+    transition: width 0.3s ease;
+}
+
+.chart-value {
+    color: var(--text-secondary);
+    font-size: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-fill.vlan-10 {
+    background: var(--iot);
+}
+
+.chart-fill.vlan-20 {
+    background: var(--secure);
+}
+
+.chart-fill.vlan-30 {
+    background: var(--guest);
+}
+
+.chart-fill.protocol-tcp {
+    background: var(--accent);
+}
+
+.chart-fill.protocol-udp {
+    background: var(--iot);
+}
+
+.chart-fill.protocol-icmp {
+    background: var(--accepted);
+}
+
+.chart-fill.protocol-arp {
+    background: var(--purple);
+}
+
+.chart-fill.protocol-ipv6 {
+    background: #eab308;
+}
+
+
+/* ==========================================
+   FIREWALL DONUT CHART
+   ========================================== */
+
+.firewall-chart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 200px;
+    padding: 12px;
+}
+
+.donut-chart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 180px;
+    height: 180px;
+
+    border-radius: 50%;
+    background: var(--panel-secondary);
+}
+
+.donut-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 138px;
+    height: 138px;
+
+    background: var(--panel);
+    border-radius: 50%;
+}
+
+.donut-center strong {
+    font-size: 30px;
+    font-variant-numeric: tabular-nums;
+}
+
+.donut-center span {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.firewall-legend {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 20px;
+
+    margin-top: 16px;
+}
+
+.firewall-legend > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.accepted-dot {
+    background: var(--accepted);
+}
+
+.blocked-dot {
+    background: var(--blocked);
+}
+
+#accepted-percent {
+    color: var(--accepted);
+}
+
+#blocked-percent {
+    color: var(--blocked);
+}
+
+
+/* ==========================================
+   PACKET PROTOCOL LABELS
+   ========================================== */
+
+.protocol-badge {
+    display: inline-block;
+    padding: 3px 8px;
+
+    background: var(--panel-secondary);
+    border-radius: 4px;
+
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.protocol-badge.protocol-tcp {
+    color: var(--accent);
+}
+
+.protocol-badge.protocol-udp {
+    color: var(--iot);
+}
+
+.protocol-badge.protocol-icmp {
+    color: var(--accepted);
+}
+
+.protocol-badge.protocol-arp {
+    color: var(--purple);
+}
+
+.protocol-badge.protocol-ipv6 {
+    color: #eab308;
+}
+
+.trust-trusted {
+    color: var(--accepted);
+}
+
+.trust-restricted {
+    color: var(--iot);
+}
+
+
+/* ==========================================
+   ERRORS AND EMPTY DATA
+   ========================================== */
+
+.error-message {
+    margin-bottom: 20px;
+    padding: 14px 18px;
+
+    background: rgba(248, 113, 113, 0.08);
+    border: 1px solid var(--blocked);
+    border-radius: 8px;
+
+    color: var(--blocked);
+    overflow-wrap: anywhere;
+}
+
+.empty-state {
+    padding: 20px;
+    color: var(--text-secondary);
+    text-align: center;
+    font-size: 13px;
+}
+
+
+/* ==========================================
+   MONITORING INFORMATION
+   ========================================== */
+
+#invalid-records {
+    color: var(--accent);
+}
+
+.panel > p + p {
+    margin-top: 12px;
+}
+
+
+/* ==========================================
+   DASHBOARD FOOTER
+   ========================================== */
+
+.dashboard-footer {
+    padding: 26px 20px;
+
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.dashboard-footer p {
+    margin: 4px 0;
+}
+
+.dashboard-footer p:first-child {
+    color: var(--text-primary);
+    font-weight: bold;
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (min-width: 1400px) {
+    .stats-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .stat-card {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 1000px) {
+    .dashboard-container {
+        padding: 20px;
+    }
+
+    .dashboard-header {
+        padding: 20px;
+    }
+
+    .network-grid {
+        gap: 10px;
+    }
+
+    .network-node {
+        padding: 12px;
+    }
+}
+
+@media (max-width: 760px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .network-grid {
+        grid-template-columns: 1fr;
+        max-width: 360px;
+    }
+
+    .header-status {
+        width: 100%;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    .stat-value {
+        font-size: 28px;
+    }
+}
+
+@media (max-width: 420px) {
+    .dashboard-container {
+        padding: 12px;
+    }
+
+    .stats-grid {
+        gap: 10px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .brand h1 {
+        font-size: 23px;
+    }
+
+    .chart-row {
+        grid-template-columns: 65px minmax(0, 1fr) 55px;
+        gap: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chart-fill {
+        transition: none;
+    }
+}
